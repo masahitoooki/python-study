@@ -1,0 +1,53 @@
+import datetime
+from decimal import Decimal
+
+from sqlalchemy import DATE, INTEGER, NUMERIC, VARCHAR
+
+from main import validate_csv
+
+
+# テスト用の列定義（inspector.get_columns() が返すものと同じ形）
+# ※実際の orders_practice の型は未確認。テストのために仮に決めたもの
+CSV_COLUMNS = [
+    {"name": "order_id",   "type": INTEGER(),      "nullable": False},
+    {"name": "order_date", "type": DATE(),         "nullable": False},
+    {"name": "branch",     "type": VARCHAR(10),    "nullable": False},
+    {"name": "category",   "type": VARCHAR(20),    "nullable": False},
+    {"name": "channel",    "type": VARCHAR(10),    "nullable": False},
+    {"name": "quantity",   "type": INTEGER(),      "nullable": False},
+    {"name": "amount",     "type": NUMERIC(10, 0), "nullable": False},
+]
+KEY_COLUMN = "order_id"
+CSV_ENCODING = "utf-8"
+
+
+def test_valid_csv_all_rows_pass(tmp_path):
+    """正しいCSVは、全行が登録対象（good_rows）になる"""
+    # 準備：一時フォルダにCSVを書き出す
+    csv_path = tmp_path / "valid.csv"
+    csv_path.write_text(
+        "order_id,order_date,branch,category,channel,quantity,amount\n"
+        "1,2026-04-03,大阪,日用品,店舗,2,1800\n"
+        "2,2026-04-04,大阪,家電,店舗,1,15000\n",
+        encoding=CSV_ENCODING,
+    )
+
+    # 実行
+    header, good_rows, rejects, header_error = validate_csv(
+        csv_path, CSV_COLUMNS, KEY_COLUMN, CSV_ENCODING
+    )
+
+    # 確認
+    assert header_error is None
+    assert rejects == []
+    assert len(good_rows) == 2
+    assert good_rows[0] == {
+        "order_id": 1,
+        "order_date": datetime.date(2026, 4, 3),
+        "branch": "大阪",
+        "category": "日用品",
+        "channel": "店舗",
+        "quantity": 2,
+        "amount": Decimal("1800"),
+    }
+    assert isinstance(good_rows[0]["amount"], Decimal)

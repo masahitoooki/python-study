@@ -5,3 +5,4 @@ process.log
 reject_*.csv
 *.png
 .DS_Store
+work_log/
