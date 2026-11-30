@@ -105,3 +105,29 @@ def test_wrong_column_count_rejects_only_that_row(tmp_path):
         (3, ["2", "2026-04-04", "大阪", "家電", "店舗", "1"],
          ["6項目 / 正常7項目"]),
     ]
+
+
+def test_duplicate_key_rejects_later_row(tmp_path):
+    """キー列が重複すると、最初の行は通り、2回目以降の行が却下される"""
+    # 準備：2行とも order_id が 1（ほかの値はどちらも正しい）
+    csv_path = tmp_path / "duplicate_key.csv"
+    csv_path.write_text(
+        "order_id,order_date,branch,category,channel,quantity,amount\n"
+        "1,2026-04-03,大阪,日用品,店舗,2,1800\n"
+        "1,2026-04-04,大阪,家電,店舗,1,15000\n",
+        encoding=CSV_ENCODING,
+    )
+
+    # 実行
+    header, good_rows, rejects, header_error = validate_csv(
+        csv_path, CSV_COLUMNS, KEY_COLUMN, CSV_ENCODING
+    )
+
+    # 確認
+    assert header_error is None
+    assert len(good_rows) == 1
+    assert good_rows[0]["amount"] == Decimal("1800")
+    assert rejects == [
+        (3, ["1", "2026-04-04", "大阪", "家電", "店舗", "1", "15000"],
+         ["order_idが2行目と重複しています (1)"]),
+    ]
