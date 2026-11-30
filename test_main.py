@@ -51,3 +51,31 @@ def test_valid_csv_all_rows_pass(tmp_path):
         "amount": Decimal("1800"),
     }
     assert isinstance(good_rows[0]["amount"], Decimal)
+
+
+def test_header_mismatch_rejects_all_rows(tmp_path):
+    """ヘッダーが列定義と違うと、データ行が正しくても全行が却下される"""
+    # 準備：最後の列名だけ amount → price に変えたCSV（データ行は正しい）
+    csv_path = tmp_path / "header_mismatch.csv"
+    csv_path.write_text(
+        "order_id,order_date,branch,category,channel,quantity,price\n"
+        "1,2026-04-03,大阪,日用品,店舗,2,1800\n"
+        "2,2026-04-04,大阪,家電,店舗,1,15000\n",
+        encoding=CSV_ENCODING,
+    )
+
+    # 実行
+    header, good_rows, rejects, header_error = validate_csv(
+        csv_path, CSV_COLUMNS, KEY_COLUMN, CSV_ENCODING
+    )
+
+    # 確認
+    assert header_error is not None
+    assert "CSVの項目定義がDBと一致しません" in header_error
+    assert good_rows == []
+    assert rejects == [
+        (2, ["1", "2026-04-03", "大阪", "日用品", "店舗", "2", "1800"],
+         ["ヘッダーがDBと一致しません"]),
+        (3, ["2", "2026-04-04", "大阪", "家電", "店舗", "1", "15000"],
+         ["ヘッダーがDBと一致しません"]),
+    ]
