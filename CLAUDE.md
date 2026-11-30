@@ -29,7 +29,7 @@
 - フェーズ1（完了）：CSV受け取り→検証→PostgreSQL登録→件数確認→ログ（main.py）
 - フェーズ2（基本は完了）：orders_practice（150行、架空データ）をSQLで集計し、同じ集計をpandas（analysis.py）で行い、グラフ（monthly_sum.png、monthly_by_category.png）を作った。SQLとpandasの結果は一致した
 - 今日：validate_csv の自動テスト（pytest）を開始。pytest 9.2.0 を .venv に入れ、test_main.py にテストを5つ書いた（正しいCSVが全行通る、ヘッダー不一致、項目数の違い、キー列の重複、必須項目の空欄）。5個中5個合格を確認。結果は work_log/ に日本語のまとめ付きで保存した
-- GitHub（公開リポジトリ masahitoooki/python-study）の main は fc5f0ab（必須項目空欄テストまで）で、手元と一致。CLAUDE.md はまだ上げていない
+- GitHub（公開リポジトリ masahitoooki/python-study）に、必須項目空欄テスト（fc5f0ab）と CLAUDE.md（85ee244）まで上げた。最新のコミットは git log で確認する
 - 0843ff4「CSVファイルを追加」で公開された10ファイルを確認した。名字は架空のデータで、問題なし
 - テストの列定義の型は仮のもの。実際の orders_practice の型は未確認
 - 正しいデータ行の文字列が5つのテストで重複している。定数にまとめるかは未相談
@@ -38,7 +38,7 @@
 # これからやること（順番）
 1. 却下されるケースのテストを1つずつ追加する（ヘッダー不一致、項目数の違い、キー列の重複、必須項目の空欄、整数・数値・日付の形式違い、文字数オーバー）
 2. （完了）0843ff4「CSVファイルを追加」で公開されたCSVの中身を確認する（公開リポジトリのため）
-3. CLAUDE.md を GitHub に上げるか決める
+3. （完了）CLAUDE.md を GitHub に上げるか決める → 上げた（85ee244）
 
 # 進め方のルール
 - 一度に1ステップだけ。何をするか先に説明し、結果を私が確認してから次へ進む
