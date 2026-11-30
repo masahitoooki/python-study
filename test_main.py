@@ -79,3 +79,29 @@ def test_header_mismatch_rejects_all_rows(tmp_path):
         (3, ["2", "2026-04-04", "大阪", "家電", "店舗", "1", "15000"],
          ["ヘッダーがDBと一致しません"]),
     ]
+
+
+def test_wrong_column_count_rejects_only_that_row(tmp_path):
+    """項目数が違う行だけが却下され、正しい行は通る"""
+    # 準備：3行目だけ amount の値がなく6項目（ヘッダーと2行目は正しい）
+    csv_path = tmp_path / "wrong_column_count.csv"
+    csv_path.write_text(
+        "order_id,order_date,branch,category,channel,quantity,amount\n"
+        "1,2026-04-03,大阪,日用品,店舗,2,1800\n"
+        "2,2026-04-04,大阪,家電,店舗,1\n",
+        encoding=CSV_ENCODING,
+    )
+
+    # 実行
+    header, good_rows, rejects, header_error = validate_csv(
+        csv_path, CSV_COLUMNS, KEY_COLUMN, CSV_ENCODING
+    )
+
+    # 確認
+    assert header_error is None
+    assert len(good_rows) == 1
+    assert good_rows[0]["order_id"] == 1
+    assert rejects == [
+        (3, ["2", "2026-04-04", "大阪", "家電", "店舗", "1"],
+         ["6項目 / 正常7項目"]),
+    ]
