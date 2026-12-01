@@ -24,6 +24,7 @@
 - work_log/ の中のファイルの削除・整理は、指示があるときだけ
 - work_log/ に、パスワード・トークン・DB_PASSWORD の値を書かない
 - main.py のログの出力先（config.ini の log_path、reject_prefix）は、指示があるまで変えない
+- pytest を実行したら、テストで使ったCSV（tmp_path に作られたもの）のコピーを、記録と同じ日時のフォルダ work_log/csv_YYYYMMDD_HHMMSS/ に置く。テスト自体は今までどおり tmp_path を使い、既存のCSVは使わない
 
 # 現在の状況（2026-11-30 時点）
 - フェーズ1（完了）：CSV受け取り→検証→PostgreSQL登録→件数確認→ログ（main.py）
